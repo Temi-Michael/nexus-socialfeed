@@ -1,15 +1,45 @@
 'use client';
 
 import React from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { GET_POSTS } from '@/lib/graphql/queries';
 import Cards from './Cards';
 
 const POSTS_PER_PAGE = 5;
 
+interface Post {
+    id: string;
+    title: string;
+    body: string;
+    tags: string[];
+    reactions: {
+        likes: number;
+        dislikes: number;
+    };
+    views: number;
+    userId: string;
+    user: {
+        id: string;
+        username: string;
+        firstName: string;
+        lastName: string;
+        image: string;
+    };
+}
+
+interface GetPostsData {
+    getPosts: Post[];
+}
+
+interface GetPostsVars {
+    limit: number;
+    skip: number;
+    userId?: string;
+}
+
 const PostFeed = ({ userId }: { userId?: string }) => {
-    const { data, loading, error, fetchMore } = useQuery(GET_POSTS, {
+    const { data, loading, error, fetchMore } = useQuery<GetPostsData, GetPostsVars>(GET_POSTS, {
         variables: { limit: POSTS_PER_PAGE, skip: 0, userId },
         notifyOnNetworkStatusChange: true,
     });

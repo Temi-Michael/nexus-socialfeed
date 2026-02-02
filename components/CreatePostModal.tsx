@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useMutation } from '@apollo/client';
+import { useMutation } from '@apollo/client/react';
 import { CREATE_POST } from '@/lib/graphql/mutations'; // Ensure this matches your mutation file
 import { GET_POSTS } from '@/lib/graphql/queries';
 

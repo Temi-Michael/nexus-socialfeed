@@ -26,6 +26,10 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
+        if (!credentials) {
+          return null;
+        }
+        
         await connectToDatabase();
         const existingUser = await User.findOne({ email: credentials.email });
 

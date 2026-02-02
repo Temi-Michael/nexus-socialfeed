@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { ApolloProvider } from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
 import client from "@/lib/apollo";
 import PostFeed from "@/components/PostFeed";
 import CreatePostModal from "@/components/CreatePostModal";
