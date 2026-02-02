@@ -31,9 +31,9 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error(error);
+    console.error('Registration error:', error);
     return NextResponse.json(
-      { message: 'An error occurred while creating the user' },
+      { message: 'An error occurred while creating the user', error: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     );
   }

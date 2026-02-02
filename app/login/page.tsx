@@ -25,6 +25,7 @@ const LoginPage = () => {
     if (result?.ok) {
       router.push('/');
     } else {
+      console.error('Login failed:', result);
       setLoading(false);
       setError('Invalid email or password');
     }

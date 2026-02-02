@@ -1,7 +1,6 @@
 
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import GoogleProvider from 'next-auth/providers/google';
 import connectToDatabase from './db';
 import User from '@/models/User';
 import { compare } from 'bcrypt';
@@ -15,10 +14,6 @@ export const authOptions: NextAuthOptions = {
     signIn: '/login',
   },
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
@@ -26,30 +21,41 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        if (!credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          console.error('Missing credentials');
           return null;
         }
         
-        await connectToDatabase();
-        const existingUser = await User.findOne({ email: credentials.email });
+        try {
+          await connectToDatabase();
+          const existingUser = await User.findOne({ email: credentials.email });
 
-        if (!existingUser) {
-          return null;
-        }
-
-        if (existingUser.password) {
-          const passwordMatch = await compare(credentials.password, existingUser.password);
-          if (!passwordMatch) {
+          if (!existingUser) {
+            console.error('No user found with email:', credentials.email);
             return null;
           }
-        }
 
-        return {
-          id: existingUser._id.toString(),
-          name: existingUser.name,
-          email: existingUser.email,
-          createdAt: existingUser.createdAt,
-        };
+          if (existingUser.password) {
+            const passwordMatch = await compare(credentials.password, existingUser.password);
+            if (!passwordMatch) {
+              console.error('Password mismatch for user:', credentials.email);
+              return null;
+            }
+          } else {
+            console.error('User has no password set:', credentials.email);
+            return null;
+          }
+
+          return {
+            id: existingUser._id.toString(),
+            name: existingUser.name,
+            email: existingUser.email,
+            createdAt: existingUser.createdAt,
+          };
+        } catch (error) {
+          console.error('Error in authorize function:', error);
+          throw new Error('Authentication failed');
+        }
       },
     }),
   ],

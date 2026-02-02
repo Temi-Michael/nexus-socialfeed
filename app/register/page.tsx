@@ -7,34 +7,54 @@ const RegisterPage = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
   const [data, setData] = useState({
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
 
   const registerUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-      }),
-    });
+    setError('');
+    setSuccess('');
 
-    if (response.ok) {
-      setSuccess('User registered successfully! Redirecting to login...');
-      setData({ name: '', email: '', password: '' });
-      setTimeout(() => {
-        router.push('/login');
-      }, 2000);
-    } else {
+    if (data.password !== data.confirmPassword) {
+      setError('Passwords do not match');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          password: data.password,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setSuccess('User registered successfully! Redirecting to login...');
+        setData({ name: '', email: '', password: '', confirmPassword: '' });
+        setTimeout(() => {
+          router.push('/login');
+        }, 2000);
+      } else {
+        setError(result.message || 'Registration failed');
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Registration fetch error:', err);
+      setError('An error occurred. Please try again.');
       setLoading(false);
     }
   };
@@ -48,6 +68,11 @@ const RegisterPage = () => {
         {success && (
           <div className="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400" role="alert">
             {success}
+          </div>
+        )}
+        {error && (
+          <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
+            {error}
           </div>
         )}
         <form className="space-y-6" onSubmit={registerUser}>
@@ -116,6 +141,8 @@ const RegisterPage = () => {
               type="password"
               name="confirm-password"
               id="confirm-password"
+              value={data.confirmPassword}
+              onChange={(e) => setData({ ...data, confirmPassword: e.target.value })}
               placeholder="••••••••"
               className="w-full p-2.5 bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-indigo-600 focus:border-indigo-600 block dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
               required
